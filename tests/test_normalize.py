@@ -5,9 +5,15 @@ import pytest
 from app.domain.normalize import normalize_record
 
 
-@pytest.mark.parametrize(("raw", "expected"), [
-    ("Benzin", "PETROL"), ("gasoline", "PETROL"), ("Elektro", "BEV"), ("diesel", "DIESEL"),
-])
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Benzin", "PETROL"),
+        ("gasoline", "PETROL"),
+        ("Elektro", "BEV"),
+        ("diesel", "DIESEL"),
+    ],
+)
 def test_fuel_synonyms(raw, expected):
     rec, _ = normalize_record({"fuel_type": raw})
     assert rec["fuel_type"] == expected

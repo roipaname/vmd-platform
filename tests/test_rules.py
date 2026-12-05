@@ -5,9 +5,15 @@ from app.domain.rules import validate_record
 
 def good(**overrides):
     rec = {
-        "vin": "WBA5R1C00LFH12345", "brand": "BMW", "model_code": "G20",
-        "fuel_type": "PETROL", "drive_type": "RWD", "displacement_cc": 1998,
-        "production_plant": "ROS", "production_date": date(2024, 3, 15), "market": "ZA",
+        "vin": "WBA5R1C00LFH12345",
+        "brand": "BMW",
+        "model_code": "G20",
+        "fuel_type": "PETROL",
+        "drive_type": "RWD",
+        "displacement_cc": 1998,
+        "production_plant": "ROS",
+        "production_date": date(2024, 3, 15),
+        "market": "ZA",
     }
     return rec | overrides
 

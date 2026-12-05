@@ -22,9 +22,17 @@ async def session():
 
 def make_vehicle(vin="WBA5R1C00LFH12345"):
     return Vehicle(
-        vin=vin, brand="BMW", model_code="G20", fuel_type="PETROL", drive_type="RWD",
-        displacement_cc=1998, production_plant="ROS", production_date=date(2024, 3, 15),
-        market="ZA", record_hash="a" * 64, source_system="IG_DOM",
+        vin=vin,
+        brand="BMW",
+        model_code="G20",
+        fuel_type="PETROL",
+        drive_type="RWD",
+        displacement_cc=1998,
+        production_plant="ROS",
+        production_date=date(2024, 3, 15),
+        market="ZA",
+        record_hash="a" * 64,
+        source_system="IG_DOM",
     )
 
 
@@ -32,8 +40,15 @@ async def test_vehicle_with_first_version(session):
     v = make_vehicle()
     session.add(v)
     await session.flush()  # assigns v.id without committing
-    session.add(VehicleVersion(vehicle_id=v.id, version=1, data={"vin": v.vin},
-                               record_hash=v.record_hash, changed_by="test"))
+    session.add(
+        VehicleVersion(
+            vehicle_id=v.id,
+            version=1,
+            data={"vin": v.vin},
+            record_hash=v.record_hash,
+            changed_by="test",
+        )
+    )
     await session.commit()
 
     loaded = await session.scalar(

@@ -55,5 +55,5 @@ class VehicleRecord(BaseModel):
 
     def content_hash(self) -> str:
         """Stable fingerprint of the business content. Same data -> same hash."""
-        canonical=json.dumps(self.model_dump(mode="json"),sort_keys=True)
+        canonical = json.dumps(self.model_dump(mode="json"), sort_keys=True)
         return hashlib.sha256(canonical.encode()).hexdigest()
