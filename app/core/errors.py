@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from loguru import logger
 
@@ -38,6 +39,21 @@ class AIUnavailableError(DomainError):
     code = "ai_unavailable"
 
 
+class UnauthorizedError(DomainError):
+    status_code = 401
+    code = "unauthorized"
+
+
+class ForbiddenError(DomainError):
+    status_code = 403
+    code = "forbidden"
+
+
+class PreconditionRequiredError(DomainError):
+    status_code = 428
+    code = "precondition_required"
+
+
 def _problem(status: int, code: str, detail: str, details: dict | None = None) -> JSONResponse:
     return JSONResponse(
         status_code=status,
@@ -62,3 +78,10 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def _unhandled(_: Request, exc: Exception) -> JSONResponse:
         logger.exception("unhandled error")  # full stack trace goes to the logs only
         return _problem(500, "internal_error", "Unexpected error")  # never leak internals
+
+    @app.exception_handler(RequestValidationError)
+    async def _request_validation(_: Request, exc: RequestValidationError) -> JSONResponse:
+        errors = [{"loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]
+        return _problem(
+            422, "invalid_request", "Request body or parameters are invalid", {"errors": errors}
+        )

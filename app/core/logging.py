@@ -36,8 +36,9 @@ def configure_logging(level: str = "INFO", json_logs: bool = True) -> None:
             level=level,
             colorize=True,
             format="<green>{time:HH:mm:ss}</green> | <level>{level: <8}</level> | "
-            "<cyan>{extra[correlation_id]}</cyan> | {name}:{line} - {message}",
+            "<cyan>{extra[correlation_id]}</cyan> | {message} | {extra}",
         )
     logging.basicConfig(handlers=[InterceptHandler()], level=0, force=True)
-    for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
-        logging.getLogger(name).handlers = [InterceptHandler()]
+    for name in ("uvicorn", "uvicorn.error"):
+        logging.getLogger(name).handlers = []  # let messages propagate to root once
+    logging.getLogger("uvicorn.access").disabled = True  # our middleware logs requests already

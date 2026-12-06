@@ -33,3 +33,8 @@ class Database:
 
     async def dispose(self) -> None:
         await self.engine.dispose()
+
+    async def drop_schema(self) -> None:
+        """Tests only: wipe all tables so the next test starts clean."""
+        async with self.engine.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)

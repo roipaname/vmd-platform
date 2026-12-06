@@ -45,3 +45,25 @@ class VehicleRepository:
 
     async def flush(self) -> None:
         await self.session.flush()
+
+    async def list_page(
+        self,
+        *,
+        limit: int,
+        after_vin: str | None = None,
+        plant: str | None = None,
+        model_code: str | None = None,
+        market: str | None = None,
+    ) -> list[Vehicle]:
+        """Keyset pagination: 'give me the next N VINs after this one'. Stays fast on
+        page 10,000 because it seeks via the VIN index instead of OFFSET-scanning."""
+        stmt = select(Vehicle).where(Vehicle.is_active.is_(True))
+        if after_vin:
+            stmt = stmt.where(Vehicle.vin > after_vin)
+        if plant:
+            stmt = stmt.where(Vehicle.production_plant == plant)
+        if model_code:
+            stmt = stmt.where(Vehicle.model_code == model_code)
+        if market:
+            stmt = stmt.where(Vehicle.market == market)
+        return list(await self.session.scalars(stmt.order_by(Vehicle.vin).limit(limit)))

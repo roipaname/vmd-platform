@@ -68,6 +68,3 @@ class GovernanceRepository:
     async def lineage_for(self, vin: str) -> list[LineageEvent]:
         stmt = select(LineageEvent).where(LineageEvent.vin == vin).order_by(LineageEvent.at)
         return list(await self.session.scalars(stmt))
-
-    async def flush(self) -> None:
-        await self.session.flush()
